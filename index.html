@@ -169,6 +169,45 @@ tr:hover td{background:rgba(255,255,255,0.015);}
 .hobby-bar-track{flex:1;height:14px;background:var(--surface2);border-radius:3px;overflow:hidden;}
 .hobby-bar-fill{height:100%;border-radius:3px;background:var(--accent);opacity:0.7;}
 .hobby-bar-amt{width:68px;text-align:right;font-size:11px;color:var(--text2);}
+/* SUMMARY / HIGHLIGHTS */
+.sum-filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:14px;}
+.sum-filterbar .lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 4px 3px 9px;border-radius:999px;font-size:11px;background:var(--surface3);border:1px solid var(--border2);color:var(--text2);white-space:nowrap;}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.chip button{border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:13px;line-height:1;padding:0 4px;border-radius:50%;}
+.chip button:hover{color:var(--danger);}
+.chip.txn{border-style:dashed;}
+.hl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+@media(max-width:680px){.hl-grid{grid-template-columns:1fr;}}
+.hl-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 14px 12px;}
+.hl-panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.hl-panel-title{font-size:12px;color:var(--text);font-weight:500;letter-spacing:0.04em;}
+.hl-panel-total{font-family:var(--font-display);font-size:20px;color:var(--spend1);}
+.hl-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin:2px 0 8px;}
+.hl-cat{margin-bottom:10px;}
+.hl-cat-line{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:4px;}
+.hl-cat-line .dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.hl-cat-line .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hl-cat-line .amt{color:var(--text);font-variant-numeric:tabular-nums;}
+.hl-cat-line .pct{color:var(--text3);font-size:10px;width:32px;text-align:right;}
+.hl-track{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.hl-fill{height:100%;border-radius:3px;}
+.hl-big{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--border2);}
+.hl-big .info{flex:1;min-width:0;}
+.hl-big .store{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hl-big .meta{font-size:10px;color:var(--text3);margin-top:2px;}
+.hl-big .val{font-family:var(--font-display);font-size:18px;color:var(--spend1);}
+.hl-hide{border:1px solid var(--border2);background:transparent;color:var(--text3);border-radius:6px;font-size:10px;padding:3px 7px;cursor:pointer;font-family:var(--font-mono);white-space:nowrap;}
+.hl-hide:hover{color:var(--danger);border-color:var(--danger);}
+.hl-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.hl-tile{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.hl-tile .k{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.hl-tile .v{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.hl-tile .v .dot{width:8px;height:8px;border-radius:2px;}
+.hl-tile .s{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4;}
+.hl-empty{font-size:12px;color:var(--text3);padding:8px 0;}
+.section-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.12em;margin:4px 0 10px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:"";flex:1;height:1px;background:var(--border);}
 /* INLINE COMBOBOX */
 .ic-wrap{position:relative;display:inline-block;width:100%;}
 .ic-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.15s;}
@@ -265,13 +304,17 @@ tr:hover td{background:rgba(255,255,255,0.015);}
       <div class="card-title" style="margin-bottom:0;">Weekly Spending <span id="wk-range" style="text-transform:none;letter-spacing:0;color:var(--text3);margin-left:6px;"></span></div>
       <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:10px;color:var(--text2);">Weekly budget $</span><input type="number" id="wk-budget" step="0.01" min="0" placeholder="set" style="width:96px;padding:4px 8px;font-size:12px;" onchange="setWeeklyBudget(this.value)"></div>
     </div>
+    <div class="sum-filterbar" id="sum-filterbar"></div>
     <div class="stat-row" id="dash-weekly"></div>
     <div id="dash-weekly-bar" style="margin-top:4px;"></div>
     <div style="font-size:10px;color:var(--text3);margin-top:8px;" id="wk-note"></div>
   </div>
   <div class="card section">
     <div class="card-title">Highest Spending &amp; Trends</div>
-    <div class="two-col" id="dash-highlights"></div>
+    <div class="section-label">Where the money went</div>
+    <div class="hl-grid" id="dash-highlights"></div>
+    <div class="section-label">Trends</div>
+    <div class="hl-trends" id="dash-trends"></div>
   </div>
   <div class="card section">
     <div class="card-title">Daily Averages</div>
@@ -514,7 +557,7 @@ tr:hover td{background:rgba(255,255,255,0.015);}
 <div id="view-settings" class="view">
   <div class="page-header"><h1>Settings</h1><p>Synced across both devices</p></div>
   <div class="two-col section">
-    <div class="card" style="grid-column:1/-1;"><div class="card-title">Weekly Budget &mdash; Excluded Categories</div><p style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Checked categories are fixed or lumpy costs that don't count against the weekly budget (rent, insurance, trips). They still show everywhere else.</p><div id="wk-excl-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px;max-height:260px;overflow-y:auto;"></div></div>
+    <div class="card" style="grid-column:1/-1;"><div class="card-title">Dashboard Summaries &mdash; Excluded Categories</div><p style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">Checked categories are left out of Weekly Spending and Highest Spending &amp; Trends (rent, insurance, trips). They still count everywhere else. You can also change these from the filter bar on the dashboard.</p><div id="wk-excl-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px;max-height:260px;overflow-y:auto;"></div></div>
     <div class="card"><div class="card-title">Spending Categories</div><div style="display:flex;gap:8px;margin-bottom:14px;"><input type="text" id="new-cat-input" placeholder="e.g. Gaming" style="flex:1;"><button class="btn btn-primary btn-sm" onclick="addCategory()">+ Add</button></div><div id="cat-list"></div></div>
     <div class="card"><div class="card-title">Contribution Goals</div><div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;"><label style="font-size:11px;color:var(--text2);white-space:nowrap;">Year</label><select id="goals-year" onchange="renderGoalsSettings()" style="width:auto;padding:6px 10px;font-size:13px;"></select></div><div id="goals-list"></div><button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="saveGoals()">Save Goals</button><p style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;">An account with a $0 goal and nothing logged that year is hidden on the Contributions tab. Its summary card appears once money is logged.</p><div class="card-title" style="margin-top:22px;">Contribution Accounts</div><div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><input type="text" id="new-acc-label" placeholder="e.g. Crystal 529" style="flex:1;min-width:130px;"><select id="new-acc-owner" style="width:auto;padding:7px 10px;font-size:12px;"><option>Crystal</option><option>Aaron</option><option>Both</option></select><button class="btn btn-primary btn-sm" onclick="addContribAccount()">+ Add</button></div><div id="acc-list"></div></div>
   </div>
@@ -576,6 +619,8 @@ async function loadSettings(){
     const wb=get("weekly_budget"),wx=get("weekly_excluded");
     if(wb&&wb.value!==null&&wb.value!==undefined) WEEKLY_BUDGET=parseFloat(wb.value)||0;
     if(wx&&Array.isArray(wx.value)) WEEKLY_EXCLUDED=wx.value;
+    const hx=get("summary_hidden_txns");
+    if(hx&&Array.isArray(hx.value)) SUMMARY_HIDDEN=hx.value;
     if(cat&&Array.isArray(cat.value)) CATEGORIES=cat.value.sort((a,b)=>a.replace(/[^a-z]/gi,"").localeCompare(b.replace(/[^a-z]/gi,"")));
     if(hob&&Array.isArray(hob.value)) HOBBIES=hob.value;
     if(trp&&Array.isArray(trp.value)) TRIPS=trp.value;
@@ -1199,7 +1244,7 @@ function renderDashboard(){
   const maxC=cats[0]?cats[0].total:1;
   document.getElementById("category-bars").innerHTML=cats.map(function(c,i){
     return '<div class="bar-row"><div class="bar-label" title="'+c.cat+'">'+c.cat+'</div>'+
-      '<div class="bar-track"><div class="bar-fill" style="width:'+((c.total/maxC)*100).toFixed(1)+'%;background:'+SPEND_COLORS[i%SPEND_COLORS.length]+'"></div></div>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+((c.total/maxC)*100).toFixed(1)+'%;background:'+catColor(c.cat)+'"></div></div>'+
       '<div class="bar-amount">'+fmtMoney(c.total)+'</div></div>';
   }).join("")||'<div class="empty">No data</div>';
 
@@ -2949,11 +2994,15 @@ let WEEKLY_EXCLUDED=["Rent","Mortgage","Car Insurance","Utility","WiFi","Tuition
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=x.getDay();x.setDate(x.getDate()-(w===0?6:w-1));return x;}
+let SUMMARY_HIDDEN=[];
 function isWeeklyCat(cat){return WEEKLY_EXCLUDED.indexOf(cat)<0;}
+function sumOK(t){return isWeeklyCat(t.category)&&SUMMARY_HIDDEN.indexOf(t.id)<0&&t.category!=="Refund";}
+function catColor(cat){let h=0;const s=String(cat||"");for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}
+  const pal=["#c47a6a","#c4a56a","#8aaa8a","#8b7aa0","#64a0c4","#c4906a","#b06a8a","#7aa0a0","#a8b46a","#c46a55","#9a86c4","#d0a080"];return pal[h%pal.length];}
 function sumRange(from,to,flexOnly){
   return txnCache.reduce(function(s,t){
     if(t.date<from||t.date>to) return s;
-    if(flexOnly&&!isWeeklyCat(t.category)) return s;
+    if(flexOnly&&!sumOK(t)) return s;
     return s+parseFloat(t.amount);
   },0);
 }
@@ -2970,6 +3019,7 @@ async function setWeeklyBudget(v){
 }
 function renderWeekly(){
   const el=document.getElementById("dash-weekly");if(!el)return;
+  renderSummaryFilterBar();
   const now=new Date(),mon=mondayOf(now),sun=addDays(mon,6);
   const dayIdx=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-mon)/86400000);
   const daysIn=dayIdx+1;
@@ -2998,7 +3048,7 @@ function renderWeekly(){
       '<div style="position:relative;height:0;"><div title="where you should be today" style="position:absolute;left:'+expected.toFixed(1)+'%;top:-12px;width:2px;height:14px;background:var(--text2);"></div></div>'+
       '<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:5px;"><span>'+(thisWk/B*100).toFixed(0)+'% of budget used</span><span>'+(thisWk>B*daysIn/7?'<span style="color:var(--warn)">ahead of pace</span>':'on pace')+' &middot; line = today</span></div>';
   } else bar.innerHTML="";
-  document.getElementById("wk-note").textContent="Weeks run Mon–Sun. Excludes "+WEEKLY_EXCLUDED.length+" fixed/lumpy categories (edit in Settings).";
+  document.getElementById("wk-note").textContent="Weeks run Mon–Sun. The filters above apply to this box and to Highest Spending & Trends.";
 }
 function renderWeeklyExclSettings(){
   const el=document.getElementById("wk-excl-list");if(!el)return;
@@ -3018,59 +3068,106 @@ function renderWeeklyExclSettings(){
   });
 }
 function topCats(from,to,n){
-  const m={};txnCache.forEach(function(t){if(t.date<from||t.date>to)return;if(t.category==="Refund")return;m[t.category]=(m[t.category]||0)+parseFloat(t.amount);});
+  const m={};txnCache.forEach(function(t){if(t.date<from||t.date>to)return;if(!sumOK(t))return;m[t.category]=(m[t.category]||0)+parseFloat(t.amount);});
   return Object.entries(m).sort(function(a,b){return b[1]-a[1];}).slice(0,n);
 }
 function biggestTxn(from,to){
-  let best=null;txnCache.forEach(function(t){if(t.date<from||t.date>to)return;if(!best||parseFloat(t.amount)>parseFloat(best.amount))best=t;});
+  let best=null;txnCache.forEach(function(t){if(t.date<from||t.date>to)return;if(!sumOK(t))return;if(!best||parseFloat(t.amount)>parseFloat(best.amount))best=t;});
   return best;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+async function summaryExcludeCat(cat,on){
+  if(on&&WEEKLY_EXCLUDED.indexOf(cat)<0)WEEKLY_EXCLUDED.push(cat);
+  if(!on)WEEKLY_EXCLUDED=WEEKLY_EXCLUDED.filter(function(x){return x!==cat;});
+  await saveSetting("weekly_excluded",WEEKLY_EXCLUDED);
+  renderWeekly();renderHighlights();
+}
+async function summaryHideTxn(id,on){
+  if(on&&SUMMARY_HIDDEN.indexOf(id)<0)SUMMARY_HIDDEN.push(id);
+  if(!on)SUMMARY_HIDDEN=SUMMARY_HIDDEN.filter(function(x){return x!==id;});
+  await saveSetting("summary_hidden_txns",SUMMARY_HIDDEN);
+  renderWeekly();renderHighlights();
+  if(on)showToast("Hidden from summaries");
+}
+function renderSummaryFilterBar(){
+  const bar=document.getElementById("sum-filterbar");if(!bar)return;
+  bar.innerHTML="";
+  const lbl=document.createElement("span");lbl.className="lbl";lbl.textContent="Excluding";bar.appendChild(lbl);
+  WEEKLY_EXCLUDED.slice().sort().forEach(function(cat){
+    const ch=document.createElement("span");ch.className="chip";
+    ch.innerHTML='<span class="dot" style="background:'+catColor(cat)+'"></span>'+esc(cat);
+    const x=document.createElement("button");x.type="button";x.innerHTML="&times;";x.title="Include "+cat+" again";
+    x.addEventListener("click",function(){summaryExcludeCat(cat,false);});
+    ch.appendChild(x);bar.appendChild(ch);
+  });
+  SUMMARY_HIDDEN.forEach(function(id){
+    const t=txnCache.find(function(x){return x.id===id;});if(!t)return;
+    const ch=document.createElement("span");ch.className="chip txn";
+    ch.innerHTML=esc(t.store)+' <span style="color:var(--text3)">'+fmtMoney(t.amount)+'</span>';
+    const x=document.createElement("button");x.type="button";x.innerHTML="&times;";x.title="Show this transaction again";
+    x.addEventListener("click",function(){summaryHideTxn(id,false);});
+    ch.appendChild(x);bar.appendChild(ch);
+  });
+  const opts=CATEGORIES.filter(function(c){return WEEKLY_EXCLUDED.indexOf(c)<0;});
+  const combo=makeCombo(opts,"",function(v){if(v&&CATEGORIES.indexOf(v)>=0)summaryExcludeCat(v,true);},"+ exclude category","170px");
+  combo.style.display="inline-block";bar.appendChild(combo);
+}
+function hlPanel(title,range,from,to){
+  const cats=topCats(from,to,5),total=sumRange(from,to,true),big=biggestTxn(from,to);
+  const max=cats.length?cats[0][1]:1;
+  let h='<div class="hl-panel"><div class="hl-panel-head"><div><div class="hl-panel-title">'+title+'</div><div style="font-size:10px;color:var(--text3);margin-top:2px;">'+range+'</div></div><div class="hl-panel-total">'+fmtMoney(total)+'</div></div>';
+  h+='<div class="hl-sub">Top categories</div>';
+  if(!cats.length) h+='<div class="hl-empty">No spending yet</div>';
+  cats.forEach(function(e){
+    const col=catColor(e[0]);
+    h+='<div class="hl-cat"><div class="hl-cat-line"><span class="dot" style="background:'+col+'"></span><span class="name">'+esc(e[0])+'</span><span class="amt">'+fmtMoney(e[1])+'</span><span class="pct">'+(total?(e[1]/total*100).toFixed(0):0)+'%</span></div>'+
+       '<div class="hl-track"><div class="hl-fill" style="width:'+(e[1]/max*100).toFixed(1)+'%;background:'+col+'"></div></div></div>';
+  });
+  if(big){
+    h+='<div class="hl-sub" style="margin-top:14px;">Biggest purchase</div>'+
+      '<div class="hl-big" style="border-left-color:'+catColor(big.category)+'"><div class="info"><div class="store">'+esc(big.store)+'</div><div class="meta">'+esc(big.category)+' &middot; '+fmtDate(big.date)+'</div></div>'+
+      '<div class="val">'+fmtMoney(big.amount)+'</div><button type="button" class="hl-hide" data-hide="'+esc(big.id)+'" title="Leave this one-off out of the summaries">Hide</button></div>';
+  }
+  return h+'</div>';
 }
 function renderHighlights(){
   const el=document.getElementById("dash-highlights");if(!el)return;
+  renderSummaryFilterBar();
   const now=new Date(),today=ymd(now),mon=mondayOf(now);
   const wkFrom=ymd(mon),wkTo=ymd(addDays(mon,6));
   const moFrom=ymd(new Date(now.getFullYear(),now.getMonth(),1));
   const dom=now.getDate();
   const lmStart=new Date(now.getFullYear(),now.getMonth()-1,1);
   const lmDays=new Date(now.getFullYear(),now.getMonth(),0).getDate();
-  const lmSameTo=ymd(new Date(lmStart.getFullYear(),lmStart.getMonth(),Math.min(dom,lmDays)));
-  const lmFrom=ymd(lmStart);
-  const row=function(label,val,sub){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(58,53,48,0.4);"><span style="font-size:11px;color:var(--text3);flex-shrink:0;">'+label+'</span><span style="text-align:right;font-size:12px;">'+val+(sub?'<div style="font-size:10px;color:var(--text3);margin-top:1px;">'+sub+'</div>':'')+'</span></div>';};
-  const catList=function(arr){return arr.length?arr.map(function(e,i){return (i?'<br>':'')+e[0]+' <span style="color:var(--spend1)">'+fmtMoney(e[1])+'</span>';}).join(""):'<span style="color:var(--text3)">—</span>';};
-  const bw=biggestTxn(wkFrom,wkTo),bm=biggestTxn(moFrom,today);
-  // left: highest spending
-  let left='<div><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Highest Spending</div>'+
-    row("Top categories this week",catList(topCats(wkFrom,wkTo,3)))+
-    row("Top categories this month",catList(topCats(moFrom,today,3)))+
-    row("Biggest purchase this week",bw?'<span style="color:var(--spend1)">'+fmtMoney(bw.amount)+'</span> '+bw.store:'<span style="color:var(--text3)">—</span>',bw?bw.category+' &middot; '+fmtDate(bw.date):'')+
-    row("Biggest purchase this month",bm?'<span style="color:var(--spend1)">'+fmtMoney(bm.amount)+'</span> '+bm.store:'<span style="color:var(--text3)">—</span>',bm?bm.category+' &middot; '+fmtDate(bm.date):'')+
-    '</div>';
-  // right: trends
+  const lmFrom=ymd(lmStart),lmSameTo=ymd(new Date(lmStart.getFullYear(),lmStart.getMonth(),Math.min(dom,lmDays)));
+  const fmtD=function(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+  el.innerHTML=hlPanel("This Week",fmtD(mon)+" – "+fmtD(addDays(mon,6)),wkFrom,wkTo)+
+               hlPanel("This Month",now.toLocaleDateString("en-US",{month:"long"})+" 1 – "+dom,moFrom,today);
+  el.querySelectorAll("[data-hide]").forEach(function(b){b.addEventListener("click",function(){summaryHideTxn(b.getAttribute("data-hide"),true);});});
+  // Trends
   const dayIdx=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-mon)/86400000);
   const lastMon=addDays(mon,-7);
-  const wkNow=sumRange(wkFrom,today,false),wkPrev=sumRange(ymd(lastMon),ymd(addDays(lastMon,dayIdx)),false);
-  const moNow=sumRange(moFrom,today,false),moPrev=sumRange(lmFrom,lmSameTo,false);
-  // category movers MTD vs same point last month
+  const wkNow=sumRange(wkFrom,today,true),wkPrev=sumRange(ymd(lastMon),ymd(addDays(lastMon,dayIdx)),true);
+  const moNow=sumRange(moFrom,today,true),moPrev=sumRange(lmFrom,lmSameTo,true);
   const cm={},pm={};
-  txnCache.forEach(function(t){if(t.category==="Refund")return;const a=parseFloat(t.amount);
+  txnCache.forEach(function(t){if(!sumOK(t))return;const a=parseFloat(t.amount);
     if(t.date>=moFrom&&t.date<=today)cm[t.category]=(cm[t.category]||0)+a;
     if(t.date>=lmFrom&&t.date<=lmSameTo)pm[t.category]=(pm[t.category]||0)+a;});
   const movers=Object.keys(Object.assign({},cm,pm)).map(function(k){return [k,(cm[k]||0)-(pm[k]||0)];}).sort(function(a,b){return b[1]-a[1];});
   const up=movers.filter(function(m){return m[1]>0;})[0],down=movers.filter(function(m){return m[1]<0;}).slice(-1)[0];
-  // busiest weekday over last 90 days
   const wd=[0,0,0,0,0,0,0],from90=ymd(addDays(now,-90));
-  txnCache.forEach(function(t){if(t.date<from90||t.date>today)return;if(!isWeeklyCat(t.category))return;wd[new Date(t.date+"T12:00:00").getDay()]+=parseFloat(t.amount);});
+  txnCache.forEach(function(t){if(t.date<from90||t.date>today)return;if(!sumOK(t))return;wd[new Date(t.date+"T12:00:00").getDay()]+=parseFloat(t.amount);});
   const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  const wdMax=wd.indexOf(Math.max.apply(null,wd));
-  const wdTot=wd.reduce(function(s,v){return s+v;},0);
-  let right='<div><div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Trends</div>'+
-    row("This week vs last week",fmtMoney(wkNow)+' '+chgHTML(pctChange(wkNow,wkPrev)),'last week by this day: '+fmtMoney(wkPrev))+
-    row("This month vs last month",fmtMoney(moNow)+' '+chgHTML(pctChange(moNow,moPrev)),'last month by day '+dom+': '+fmtMoney(moPrev))+
-    row("Biggest increase",up?up[0]+' <span style="color:var(--danger)">+'+fmtMoney(up[1])+'</span>':'<span style="color:var(--text3)">—</span>','vs same point last month')+
-    row("Biggest decrease",down?down[0]+' <span style="color:#8aaa8a">&minus;'+fmtMoney(-down[1])+'</span>':'<span style="color:var(--text3)">—</span>','vs same point last month')+
-    row("Heaviest spending day",wdTot?names[wdMax]+'s':'<span style="color:var(--text3)">—</span>',wdTot?(wd[wdMax]/wdTot*100).toFixed(0)+'% of flexible spend, last 90 days':'')+
-    '</div>';
-  el.innerHTML=left+right;
+  const wdMax=wd.indexOf(Math.max.apply(null,wd)),wdTot=wd.reduce(function(s,v){return s+v;},0);
+  const tile=function(k,v,s){return '<div class="hl-tile"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';};
+  const catV=function(e,sign,col){return '<span class="dot" style="background:'+catColor(e[0])+'"></span>'+esc(e[0])+' <span style="color:'+col+';font-size:13px;">'+sign+fmtMoney(Math.abs(e[1]))+'</span>';};
+  const dash='<span style="color:var(--text3)">—</span>';
+  document.getElementById("dash-trends").innerHTML=
+    tile("Week so far",fmtMoney(wkNow)+' '+chgHTML(pctChange(wkNow,wkPrev)),'last week by this day: '+fmtMoney(wkPrev))+
+    tile("Month so far",fmtMoney(moNow)+' '+chgHTML(pctChange(moNow,moPrev)),'last month by day '+dom+': '+fmtMoney(moPrev))+
+    tile("Biggest increase",up?catV(up,"+","var(--danger)"):dash,'vs same point last month')+
+    tile("Biggest decrease",down?catV(down,"&minus;","#8aaa8a"):dash,'vs same point last month')+
+    tile("Heaviest day",wdTot?names[wdMax]+'s':dash,wdTot?(wd[wdMax]/wdTot*100).toFixed(0)+'% of spending, last 90 days':'');
 }
 
 // ── BILLS: OVERDUE ───────────────────────────────────────────────────────────
