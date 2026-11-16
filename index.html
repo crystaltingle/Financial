@@ -208,6 +208,33 @@ tr:hover td{background:rgba(255,255,255,0.015);}
 .hl-empty{font-size:12px;color:var(--text3);padding:8px 0;}
 .section-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.12em;margin:4px 0 10px;display:flex;align-items:center;gap:8px;}
 .section-label::after{content:"";flex:1;height:1px;background:var(--border);}
+/* LAST 4 WEEKS */
+.wk4-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+@media(max-width:820px){.wk4-cols{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:420px){.wk4-cols{gap:8px;}.wk4-col{padding:10px;}.wk4-total{font-size:19px;}.wk4-mini{font-size:10px;}}
+.wk4-col{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.wk4-col.hi{border-color:rgba(196,122,106,0.45);}
+.wk4-col.lo{border-color:rgba(138,170,138,0.45);}
+.wk4-range{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;}
+.wk4-total{font-family:var(--font-display);font-size:22px;color:var(--spend1);line-height:1.1;}
+.wk4-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;margin-top:2px;}
+.wk4-mini{font-size:11px;}
+.wk4-mini .ln{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.wk4-mini .ln .dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+.wk4-mini .ln .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);}
+.wk4-mini .tr{height:4px;background:var(--bg);border-radius:2px;margin-bottom:7px;overflow:hidden;}
+.wk4-mini .tr div{height:100%;border-radius:2px;}
+.wk4-foot{font-size:10px;color:var(--text3);border-top:1px solid var(--border);padding-top:7px;margin-top:auto;line-height:1.5;}
+.wk4-matrix{width:100%;border-collapse:separate;border-spacing:0 4px;}
+.wk4-matrix th{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:400;padding:4px 8px;text-align:right;border:none;white-space:nowrap;}
+.wk4-matrix th:first-child{text-align:left;}
+.wk4-matrix td{padding:7px 8px;font-size:12px;text-align:right;border:none;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.wk4-matrix td:first-child{text-align:left;border-radius:6px 0 0 6px;position:sticky;left:0;z-index:1;}
+.wk4-matrix th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;}
+.wk4-matrix tr.tot td:first-child{background:var(--surface);}
+.wk4-matrix td:last-child{border-radius:0 6px 6px 0;}
+.wk4-matrix tr.cat td{background:var(--surface2);}
+.wk4-matrix tr.tot td{font-weight:500;color:var(--text);border-top:1px solid var(--border);}
 /* INLINE COMBOBOX */
 .ic-wrap{position:relative;display:inline-block;width:100%;}
 .ic-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.15s;}
@@ -315,6 +342,16 @@ tr:hover td{background:rgba(255,255,255,0.015);}
     <div class="hl-grid" id="dash-highlights"></div>
     <div class="section-label">Trends</div>
     <div class="hl-trends" id="dash-trends"></div>
+  </div>
+  <div class="card section">
+    <div class="card-title">Last 4 Weeks <span id="wk4-range" style="text-transform:none;letter-spacing:0;color:var(--text3);margin-left:6px;"></span></div>
+    <div class="section-label">Week by week</div>
+    <div class="wk4-cols" id="wk4-cols"></div>
+    <div class="section-label">Category trends</div>
+    <div class="table-wrap" id="wk4-matrix"></div>
+    <div class="section-label" style="margin-top:14px;">What it adds up to</div>
+    <div class="hl-trends" id="wk4-insights"></div>
+    <div style="font-size:10px;color:var(--text3);margin-top:10px;">Full weeks only (Mon–Sun), using the same filters as Weekly Spending.</div>
   </div>
   <div class="card section">
     <div class="card-title">Daily Averages</div>
@@ -1238,6 +1275,7 @@ function renderDashboard(){
 
   renderWeekly();
   renderHighlights();
+  renderFourWeeks();
   renderDashContrib();
 
   const cats=getCatTotals(filtered).sort(function(a,b){return b.total-a.total;});
@@ -3015,7 +3053,7 @@ function chgHTML(p,invert){
 async function setWeeklyBudget(v){
   WEEKLY_BUDGET=evalMath(v)||0;
   await saveSetting("weekly_budget",WEEKLY_BUDGET);
-  renderWeekly();showToast(WEEKLY_BUDGET?"Weekly budget set to "+fmtMoney(WEEKLY_BUDGET):"Weekly budget cleared");
+  renderWeekly();renderFourWeeks();showToast(WEEKLY_BUDGET?"Weekly budget set to "+fmtMoney(WEEKLY_BUDGET):"Weekly budget cleared");
 }
 function renderWeekly(){
   const el=document.getElementById("dash-weekly");if(!el)return;
@@ -3080,13 +3118,13 @@ async function summaryExcludeCat(cat,on){
   if(on&&WEEKLY_EXCLUDED.indexOf(cat)<0)WEEKLY_EXCLUDED.push(cat);
   if(!on)WEEKLY_EXCLUDED=WEEKLY_EXCLUDED.filter(function(x){return x!==cat;});
   await saveSetting("weekly_excluded",WEEKLY_EXCLUDED);
-  renderWeekly();renderHighlights();
+  renderWeekly();renderHighlights();renderFourWeeks();
 }
 async function summaryHideTxn(id,on){
   if(on&&SUMMARY_HIDDEN.indexOf(id)<0)SUMMARY_HIDDEN.push(id);
   if(!on)SUMMARY_HIDDEN=SUMMARY_HIDDEN.filter(function(x){return x!==id;});
   await saveSetting("summary_hidden_txns",SUMMARY_HIDDEN);
-  renderWeekly();renderHighlights();
+  renderWeekly();renderHighlights();renderFourWeeks();
   if(on)showToast("Hidden from summaries");
 }
 function renderSummaryFilterBar(){
@@ -3168,6 +3206,98 @@ function renderHighlights(){
     tile("Biggest increase",up?catV(up,"+","var(--danger)"):dash,'vs same point last month')+
     tile("Biggest decrease",down?catV(down,"&minus;","#8aaa8a"):dash,'vs same point last month')+
     tile("Heaviest day",wdTot?names[wdMax]+'s':dash,wdTot?(wd[wdMax]/wdTot*100).toFixed(0)+'% of spending, last 90 days':'');
+}
+
+// ── LAST 4 WEEKS ─────────────────────────────────────────────────────────────
+function weekData(mon){
+  const from=ymd(mon),to=ymd(addDays(mon,6));
+  const cats={};let total=0,count=0,big=null;
+  txnCache.forEach(function(t){
+    if(t.date<from||t.date>to||!sumOK(t))return;
+    const a=parseFloat(t.amount);total+=a;count++;
+    cats[t.category]=(cats[t.category]||0)+a;
+    if(!big||a>parseFloat(big.amount))big=t;
+  });
+  return {mon:mon,from:from,to:to,total:total,count:count,cats:cats,big:big};
+}
+function sparkSVG(vals,col){
+  const w=64,h=20,max=Math.max.apply(null,vals.concat([1])),n=vals.length;
+  const pts=vals.map(function(v,i){return (i*(w-4)/(n-1)+2).toFixed(1)+","+(h-2-(v/max)*(h-4)).toFixed(1);});
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="vertical-align:middle;"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="'+pts.join(" ")+'"/>'+
+    '<circle cx="'+pts[n-1].split(",")[0]+'" cy="'+pts[n-1].split(",")[1]+'" r="2.4" fill="'+col+'"/></svg>';
+}
+function trendTag(vals){
+  const last=vals[vals.length-1],prior=vals.slice(0,-1),avg=prior.reduce(function(s,v){return s+v;},0)/prior.length;
+  if(!avg&&!last)return '<span style="color:var(--text3)">—</span>';
+  if(!avg)return '<span style="color:var(--danger)">new</span>';
+  const p=(last-avg)/avg*100;
+  if(p>20)return '<span style="color:var(--danger)">&#9650; '+p.toFixed(0)+'%</span>';
+  if(p<-20)return '<span style="color:#8aaa8a">&#9660; '+Math.abs(p).toFixed(0)+'%</span>';
+  return '<span style="color:var(--text3)">steady</span>';
+}
+function renderFourWeeks(){
+  const colsEl=document.getElementById("wk4-cols");if(!colsEl)return;
+  const thisMon=mondayOf(new Date());
+  const weeks=[4,3,2,1].map(function(i){return weekData(addDays(thisMon,-7*i));});
+  const fmtD=function(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+  document.getElementById("wk4-range").textContent=fmtD(weeks[0].mon)+" – "+fmtD(addDays(weeks[3].mon,6));
+  const totals=weeks.map(function(w){return w.total;});
+  const avg=totals.reduce(function(s,v){return s+v;},0)/4;
+  const hiI=totals.indexOf(Math.max.apply(null,totals)),loI=totals.indexOf(Math.min.apply(null,totals));
+  // global max category value across weeks so mini bars are comparable
+  let catMax=1;weeks.forEach(function(w){Object.values(w.cats).forEach(function(v){if(v>catMax)catMax=v;});});
+  const B=WEEKLY_BUDGET;
+  colsEl.innerHTML=weeks.map(function(w,i){
+    const top=Object.entries(w.cats).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
+    const prev=i?weeks[i-1].total:null;
+    let badge="";
+    if(B) badge=w.total<=B?'<span class="wk4-badge" style="background:rgba(138,170,138,0.15);color:#a0c0a4;">'+fmtMoney(B-w.total)+' under</span>':'<span class="wk4-badge" style="background:rgba(196,122,106,0.15);color:var(--danger);">'+fmtMoney(w.total-B)+' over</span>';
+    const tag=(i===hiI&&totals[hiI]>0)?' hi':(i===loI&&hiI!==loI)?' lo':'';
+    return '<div class="wk4-col'+tag+'">'+
+      '<div><div class="wk4-range">'+(i===3?"Last week · ":"")+fmtD(w.mon)+' – '+fmtD(addDays(w.mon,6))+'</div>'+
+      '<div class="wk4-total">'+fmtMoney(w.total)+'</div>'+
+      '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'+badge+(prev!==null?'<span style="font-size:10px;">'+chgHTML(pctChange(w.total,prev))+' <span style="color:var(--text3)">vs prior</span></span>':'')+'</div></div>'+
+      '<div class="wk4-mini">'+(top.length?top.map(function(e){const col=catColor(e[0]);
+        return '<div class="ln"><span class="dot" style="background:'+col+'"></span><span class="nm">'+esc(e[0])+'</span><span>'+fmtMoney(e[1])+'</span></div><div class="tr"><div style="width:'+(e[1]/catMax*100).toFixed(1)+'%;background:'+col+'"></div></div>';
+      }).join(""):'<div class="hl-empty">No spending</div>')+'</div>'+
+      '<div class="wk4-foot">'+w.count+' transaction'+(w.count!==1?'s':'')+(w.count?' &middot; avg '+fmtMoney(w.total/w.count):'')+
+      (w.big?'<br>Biggest: <span style="color:var(--text2)">'+esc(w.big.store)+'</span> '+fmtMoney(w.big.amount):'')+
+      (i===hiI&&totals[hiI]>0?'<br><span style="color:var(--danger)">Highest week</span>':(i===loI&&hiI!==loI?'<br><span style="color:#8aaa8a">Lowest week</span>':''))+'</div>'+
+      '</div>';
+  }).join("");
+  // category matrix
+  const all={};weeks.forEach(function(w){Object.keys(w.cats).forEach(function(k){all[k]=(all[k]||0)+w.cats[k];});});
+  const rows=Object.entries(all).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
+  const mx=document.getElementById("wk4-matrix");
+  if(!rows.length){mx.innerHTML='<div class="hl-empty">No spending in the last 4 weeks</div>';}
+  else{
+    let h='<table class="wk4-matrix"><thead><tr><th>Category</th>'+weeks.map(function(w){return '<th>'+fmtD(w.mon)+'</th>';}).join("")+'<th>Avg/wk</th><th>Trend</th><th>Last wk vs avg</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      const col=catColor(r[0]),vals=weeks.map(function(w){return w.cats[r[0]]||0;}),rmax=Math.max.apply(null,vals.concat([1]));
+      h+='<tr class="cat"><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+col+';margin-right:7px;"></span>'+esc(r[0])+'</td>'+
+        vals.map(function(v){const a=Math.round(v/rmax*60+8).toString(16).padStart(2,"0");
+          return '<td style="'+(v?'background:linear-gradient(0deg,'+col+a+','+col+a+'),var(--surface2);':'color:var(--text3);')+'">'+(v?fmtMoney(v):'—')+'</td>';}).join("")+
+        '<td style="color:var(--text2)">'+fmtMoney(r[1]/4)+'</td><td>'+sparkSVG(vals,col)+'</td><td>'+trendTag(vals)+'</td></tr>';
+    });
+    h+='<tr class="tot"><td>Total</td>'+totals.map(function(v){return '<td>'+fmtMoney(v)+'</td>';}).join("")+'<td>'+fmtMoney(avg)+'</td><td>'+sparkSVG(totals,"#c4a882")+'</td><td>'+trendTag(totals)+'</td></tr>';
+    mx.innerHTML=h+'</tbody></table>';
+  }
+  // insights
+  const tile=function(k,v,s){return '<div class="hl-tile"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';};
+  const dash='<span style="color:var(--text3)">—</span>';
+  const sorted=rows.map(function(r){const vals=weeks.map(function(w){return w.cats[r[0]]||0;});const prior=(vals[0]+vals[1]+vals[2])/3;return {cat:r[0],vals:vals,delta:vals[3]-prior};});
+  const riser=sorted.slice().sort(function(a,b){return b.delta-a.delta;})[0];
+  const faller=sorted.slice().sort(function(a,b){return a.delta-b.delta;})[0];
+  const steady=rows.filter(function(r){return weeks.every(function(w){return (w.cats[r[0]]||0)>0;});}).map(function(r){return r[0];});
+  const dot=function(cat){return '<span class="dot" style="background:'+catColor(cat)+'"></span>';};
+  const underN=B?totals.filter(function(v){return v<=B;}).length:null;
+  const monthly=avg*52/12;
+  document.getElementById("wk4-insights").innerHTML=
+    tile("Average week",fmtMoney(avg),'&asymp; '+fmtMoney(monthly)+'/month at this pace')+
+    (B?tile("Budget hit rate",underN+' of 4 weeks',underN===4?'<span style="color:#8aaa8a">under every week</span>':'avg '+(avg<=B?'<span style="color:#8aaa8a">'+fmtMoney(B-avg)+' under</span>':'<span style="color:var(--danger)">'+fmtMoney(avg-B)+' over</span>')+' budget'):tile("Swing",fmtMoney(Math.max.apply(null,totals)-Math.min.apply(null,totals)),'between highest and lowest week'))+
+    tile("Rising",riser&&riser.delta>0?'<div><div style="display:flex;align-items:center;gap:6px;">'+dot(riser.cat)+esc(riser.cat)+'</div><div style="color:var(--danger);font-size:13px;margin-top:2px;">+'+fmtMoney(riser.delta)+'</div></div>':dash,'last week vs the 3 before it')+
+    tile("Cooling off",faller&&faller.delta<0?'<div><div style="display:flex;align-items:center;gap:6px;">'+dot(faller.cat)+esc(faller.cat)+'</div><div style="color:#8aaa8a;font-size:13px;margin-top:2px;">&minus;'+fmtMoney(-faller.delta)+'</div></div>':dash,'last week vs the 3 before it')+
+    tile("Every-week spending",steady.length?'<div style="display:flex;flex-direction:column;gap:4px;font-size:13px;">'+steady.slice(0,3).map(function(c){return '<div style="display:flex;align-items:center;gap:6px;">'+dot(c)+esc(c)+'</div>';}).join("")+'</div>':dash,steady.length?'showed up all 4 weeks; your baseline':'nothing hit all 4 weeks');
 }
 
 // ── BILLS: OVERDUE ───────────────────────────────────────────────────────────
