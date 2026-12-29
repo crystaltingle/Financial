@@ -227,6 +227,19 @@ tr:hover td{background:rgba(255,255,255,0.015);}
 .vf-check .ic{width:18px;flex-shrink:0;text-align:center;}
 .vf-check .bd{flex:1;min-width:0;}
 .vf-check .ds{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.5;}
+/* SPLURGE */
+.spl-seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.spl-seg button{border:none;background:transparent;color:var(--text3);font-family:var(--font-mono);font-size:10px;padding:4px 8px;cursor:pointer;}
+.spl-seg button+button{border-left:1px solid var(--border);}
+.spl-seg button.on.c{background:rgba(122,158,126,0.25);color:var(--crystal-light);}
+.spl-seg button.on.a{background:rgba(139,122,160,0.25);color:var(--aaron-light);}
+.spl-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:560px){.spl-cols{grid-template-columns:1fr;}}
+.spl-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.spl-card.c{border-color:rgba(122,158,126,0.35);}
+.spl-card.a{border-color:rgba(139,122,160,0.35);}
+.spl-item{display:flex;gap:8px;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(58,53,48,0.4);}
+.spl-item .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2);}
 /* INLINE COMBOBOX */
 .ic-wrap{position:relative;display:inline-block;width:100%;}
 .ic-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.15s;}
@@ -329,6 +342,11 @@ tr:hover td{background:rgba(255,255,255,0.015);}
     <div style="font-size:10px;color:var(--text3);margin-top:8px;" id="wk-note"></div>
   </div>
   <div class="card section">
+    <div class="card-title">Splurge Transfers</div>
+    <div class="spl-cols" id="spl-cols"></div>
+    <div id="spl-older" style="margin-top:12px;"></div>
+  </div>
+  <div class="card section">
     <div class="card-title">Highest Spending &amp; Trends</div>
     <div class="section-label">Where the money went</div>
     <div class="hl-grid" id="dash-highlights"></div>
@@ -365,6 +383,7 @@ tr:hover td{background:rgba(255,255,255,0.015);}
       <div class="form-group"><label>Who</label><div class="combo-wrap"><input type="text" class="combo-input" id="f-who-text" placeholder="Type or select..." autocomplete="off" oninput="filterCombo('who')" onfocus="openCombo('who')" onblur="closeCombo('who',300)"><input type="hidden" id="f-who"><div class="combo-list" id="combo-list-who"></div></div></div>
       <div class="form-group full"><label>Charge Type</label><div class="combo-wrap"><input type="text" class="combo-input" id="f-charge-text" placeholder="Type or select..." autocomplete="off" oninput="filterCombo('charge')" onfocus="openCombo('charge')" onblur="closeCombo('charge',300)"><input type="hidden" id="f-charge"><div class="combo-list" id="combo-list-charge"></div></div></div>
       <div class="form-group full" id="f-hobby-wrap" style="display:none;"><label>Hobby Tag (optional)</label><div id="f-hobby-combo"></div></div>
+      <div class="form-group full"><label>Splurge</label><div class="spl-seg" id="f-splurge"><button type="button" data-v="" class="on">None</button><button type="button" data-v="Crystal" class="c">Crystal</button><button type="button" data-v="Aaron" class="a">Aaron</button></div></div>
       <div class="form-group full" id="f-travel-wrap" style="display:none;"><label>Trip (optional)</label><div id="f-travel-combo"></div></div>
       <div class="form-group full"><button class="btn btn-primary" id="add-btn" onclick="addTransaction()">Save Transaction</button></div>
     </div>
@@ -392,6 +411,7 @@ tr:hover td{background:rgba(255,255,255,0.015);}
       <select id="t-who" onchange="renderTransactions()"><option value="all">All Spenders</option><option value="Crystal">Crystal</option><option value="Aaron">Aaron</option><option value="Both">Both</option></select>
       <select id="t-card" onchange="renderTransactions()"><option value="all">All Cards</option><option value="Credit (Chase)">Chase</option><option value="Credit (Amex)">Amex</option><option value="Debit (SoFi)">SoFi</option></select>
       <select id="t-cat" onchange="renderTransactions()"><option value="all">All Categories</option></select>
+      <select id="t-splurge" onchange="renderTransactions()"><option value="all">Any splurge</option><option value="Crystal">Crystal splurge</option><option value="Aaron">Aaron splurge</option><option value="none">Not a splurge</option></select>
       <input type="text" id="t-search" placeholder="Search..." oninput="renderTransactions()">
     </div>
     <div class="table-wrap" id="transactions-table"><div class="loading">Loading...</div></div>
@@ -1033,7 +1053,10 @@ function applyFilters(p){
   const card=(document.getElementById(p+"-card")||{}).value||"all";
   const cat=(document.getElementById(p+"-cat")||{}).value||"all";
   const search=((document.getElementById(p+"-search")||{}).value||"").toLowerCase();
+  const spl=(document.getElementById(p+"-splurge")||{}).value||"all";
   return txnCache.filter(function(t){
+    if(spl==="none"&&t.splurge) return false;
+    if(spl!=="all"&&spl!=="none"&&t.splurge!==spl) return false;
     if(year!=="all"&&String(t.year)!==String(year)) return false;
     if(month!=="all"&&t.month!==month) return false;
     if(week!=="all"&&t.week!==week) return false;
@@ -1180,6 +1203,7 @@ async function addTransaction(){
   const txnId=Date.now().toString();
   const row={id:txnId,date,store,note,category,amount,who,charge_type:chargeType,
     week_start:getWeekStart(date),week:getWeekLabel(date),month:getMonthLabel(date),year:getYear(date)};
+  const spl=getSegVal("f-splurge");if(spl)row.splurge=spl;
   const {error}=await sb.from("transactions").insert([row]);
   btn.disabled=false;btn.textContent="Save Transaction";
   if(error){showToast("Error: "+error.message,true);return;}
@@ -1194,7 +1218,7 @@ async function addTransaction(){
   document.getElementById("f-store").value="";
   document.getElementById("f-note").value="";
   document.getElementById("f-amount").value="";
-  resetCombo("category");resetCombo("who");resetCombo("charge");
+  resetCombo("category");resetCombo("who");resetCombo("charge");setSegVal("f-splurge","");
   _hobbyAddVal="";_travelAddVal="";
   document.getElementById("f-hobby-wrap").style.display="none";
   document.getElementById("f-travel-wrap").style.display="none";
@@ -1290,6 +1314,7 @@ function renderDashboard(){
     '<div class="stat-tile dim"><div class="stat-label">Daily Avg &mdash; This Month</div><div class="stat-value" style="font-size:18px;color:var(--spend3);">'+fmtMoney(monthAvg)+'</div><div class="stat-sub">day '+dayOfMonth+' of month</div></div>';
 
   renderWeekly();
+  renderSplurge();
   renderHighlights();
   renderDashContrib();
 
@@ -1521,7 +1546,7 @@ function renderTransactions(){
   const tagMap=getTagMap(),travelMap=getTravelMap(),subcatMap=getTravelSubcatMap();
   const table=document.createElement("table");
   table.style.minWidth="750px";
-  table.innerHTML='<thead><tr><th>Date</th><th>Store</th><th>Note</th><th>Category</th><th>Amount</th><th>Who</th><th>Charge</th><th>Hobby</th><th>Trip</th><th>Subcat</th><th title="Leave out of dashboard summaries">Summary</th><th></th></tr></thead>';
+  table.innerHTML='<thead><tr><th>Date</th><th>Store</th><th>Note</th><th>Category</th><th>Amount</th><th>Who</th><th>Charge</th><th>Hobby</th><th>Trip</th><th>Subcat</th><th title="Leave out of dashboard summaries">Summary</th><th>Splurge</th><th></th></tr></thead>';
   const tbody=document.createElement("tbody");
   filtered.forEach(function(t){
     const isTravel=isTravelCat(t.category);
@@ -1575,7 +1600,9 @@ function renderTransactions(){
     hb.textContent=isHid?"Hidden":"Shown";hb.title=isHid?"Hidden from dashboard summaries. Tap to show again.":"Tap to leave out of dashboard summaries";
     hb.addEventListener("click",function(){summaryHideTxn(t.id,!isHid);});
     tdHide.appendChild(hb);
-    [tdDate,tdStore,tdNote,tdCat,tdAmt,tdWho,tdCharge,tdHobby,tdTrip,tdSubcat,tdHide,tdDel].forEach(function(td){tr.appendChild(td);});
+    const tdSpl=document.createElement("td");
+    tdSpl.appendChild(makeSplurgeToggle(t));
+    [tdDate,tdStore,tdNote,tdCat,tdAmt,tdWho,tdCharge,tdHobby,tdTrip,tdSubcat,tdHide,tdSpl,tdDel].forEach(function(td){tr.appendChild(td);});
     tbody.appendChild(tr);
   });
   table.appendChild(tbody);container.appendChild(table);
@@ -1769,7 +1796,9 @@ function renderReviewRows(){
       const noteInp=document.createElement("input");noteInp.type="text";noteInp.className="ic-input";noteInp.placeholder="optional";noteInp.value=row.note||"";
       noteInp.addEventListener("input",function(){importRows[i].note=this.value;});
       noteG.appendChild(noteInp);
-      fields.appendChild(amtG);fields.appendChild(catG);fields.appendChild(whoG);fields.appendChild(noteG);
+      const splG=document.createElement("div");splG.className="form-group";splG.innerHTML='<label>Splurge</label>';
+      splG.appendChild(makeSegControl(row.splurge||"",function(v){importRows[i].splurge=v;}));
+      fields.appendChild(amtG);fields.appendChild(catG);fields.appendChild(whoG);fields.appendChild(noteG);fields.appendChild(splG);
       // Extra fields container (hobby tag / travel trip+subcat)
       const extraDiv=document.createElement("div");extraDiv.id="import-extra-"+i;extraDiv.style.gridColumn="1/-1";
       fields.appendChild(extraDiv);
@@ -1812,10 +1841,12 @@ async function saveAllReviewed(){
   const ready=importRows.filter(function(r){return !r.saved&&!r.skipped&&r.category&&r.who;});
   if(!ready.length){showToast("Fill category and who for all rows first",true);return;}
   const txns=ready.map(function(r){
-    return {id:r.id,date:r.date,store:r.store,note:r.note||"",category:r.category,amount:r.amount,who:r.who,charge_type:r.charge_type,week_start:getWeekStart(r.date),week:getWeekLabel(r.date),month:getMonthLabel(r.date),year:getYear(r.date)};
+    const o={id:r.id,date:r.date,store:r.store,note:r.note||"",category:r.category,amount:r.amount,who:r.who,charge_type:r.charge_type,week_start:getWeekStart(r.date),week:getWeekLabel(r.date),month:getMonthLabel(r.date),year:getYear(r.date)};
+    if(r.splurge)o.splurge=r.splurge;
+    return o;
   });
   const {error}=await sb.from("transactions").insert(txns);
-  if(error){showToast("Error: "+error.message,true);return;}
+  if(error){showToast("Error: "+error.message+(String(error.message).indexOf("splurge")>=0?" (run the splurge SQL in Supabase)":""),true);return;}
   // Save hobby/travel tags
   const hobbyTags=ready.filter(function(r){return r.hobbyTag;}).map(function(r){return {id:"ht_"+r.id,txn_id:r.id,hobby:r.hobbyTag};});
   const tripTags=ready.filter(function(r){return r.tripTag;}).map(function(r){return {id:"tt_"+r.id,txn_id:r.id,location:r.tripTag};});
@@ -3174,6 +3205,84 @@ function renderHighlights(){
     tile("Heaviest day",wdTot?names[wdMax]+'s':dash,wdTot?(wd[wdMax]/wdTot*100).toFixed(0)+'% of spending, last 90 days':'');
 }
 
+// ── SPLURGE ──────────────────────────────────────────────────────────────────
+let SPLURGE_TRANSFERS={};
+function makeSegControl(val,onChange){
+  const w=document.createElement("div");w.className="spl-seg";
+  [["","None",""],["Crystal","Crystal","c"],["Aaron","Aaron","a"]].forEach(function(o){
+    const b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.v=o[0];b.className=o[2]+(val===o[0]?" on":"");
+    b.addEventListener("click",function(){w.querySelectorAll("button").forEach(function(x){x.classList.remove("on");});b.classList.add("on");onChange(o[0]);});
+    w.appendChild(b);
+  });
+  return w;
+}
+function getSegVal(id){const on=document.querySelector("#"+id+" button.on");return on?on.dataset.v:"";}
+function setSegVal(id,v){document.querySelectorAll("#"+id+" button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v);});}
+document.addEventListener("click",function(e){
+  const b=e.target.closest&&e.target.closest("#f-splurge button");if(!b)return;
+  setSegVal("f-splurge",b.dataset.v);
+});
+function makeSplurgeToggle(t){
+  const w=document.createElement("div");w.className="spl-seg";
+  [["Crystal","C","c"],["Aaron","A","a"]].forEach(function(o){
+    const b=document.createElement("button");b.type="button";b.textContent=o[1];b.title=o[0]+" splurge";b.className=o[2]+(t.splurge===o[0]?" on":"");
+    b.addEventListener("click",function(){setSplurge(t.id,t.splurge===o[0]?"":o[0]);});
+    w.appendChild(b);
+  });
+  return w;
+}
+async function setSplurge(id,v){
+  const t=txnCache.find(function(x){return x.id===id;});if(!t)return;
+  const prev=t.splurge||"";
+  const {error}=await sb.from("transactions").update({splurge:v||null}).eq("id",id);
+  if(error){showToast("Error: "+error.message+(String(error.message).indexOf("splurge")>=0?" (run the splurge SQL in Supabase)":""),true);return;}
+  t.splurge=v||null;
+  const av=document.querySelector(".view.active");
+  if(av&&av.id==="view-transactions")renderTransactions();
+  if(av&&av.id==="view-dashboard")renderSplurge();
+  showUndoToast(v?t.store+" marked as "+v+" splurge":t.store+" unmarked",function(){setSplurge(id,prev);});
+}
+async function loadSplurgeTransfers(){
+  try{const {data,error}=await sb.from("app_settings").select("value").eq("key","splurge_transfers").single();if(!error&&data&&data.value)SPLURGE_TRANSFERS=data.value;}catch{}
+}
+async function markSplurgeTransferred(weekKey,who,on){
+  SPLURGE_TRANSFERS[weekKey]=SPLURGE_TRANSFERS[weekKey]||{};
+  if(on)SPLURGE_TRANSFERS[weekKey][who]=new Date().toISOString().slice(0,10);else delete SPLURGE_TRANSFERS[weekKey][who];
+  await saveSetting("splurge_transfers",SPLURGE_TRANSFERS);renderSplurge();
+  if(on)showUndoToast(who+"'s splurge marked as moved",function(){markSplurgeTransferred(weekKey,who,false);});
+}
+function splurgeWeek(mon,who){
+  const from=ymd(mon),to=ymd(addDays(mon,6));
+  const items=txnCache.filter(function(t){return t.splurge===who&&t.date>=from&&t.date<=to;}).sort(function(a,b){return b.date.localeCompare(a.date);});
+  return {items:items,total:items.reduce(function(s,t){return s+(parseFloat(t.amount)||0);},0)};
+}
+function renderSplurge(){
+  const el=document.getElementById("spl-cols");if(!el)return;
+  const mon=mondayOf(new Date()),last=addDays(mon,-7),lk=ymd(last);
+  const fmtD=function(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});};
+  el.innerHTML=["Crystal","Aaron"].map(function(who){
+    const cls=who==="Crystal"?"c":"a",col=who==="Crystal"?"var(--crystal-light)":"var(--aaron-light)";
+    const lw=splurgeWeek(last,who),tw=splurgeWeek(mon,who);
+    const done=SPLURGE_TRANSFERS[lk]&&SPLURGE_TRANSFERS[lk][who];
+    let h='<div class="spl-card '+cls+'"><div style="font-size:12px;color:'+col+';font-weight:500;margin-bottom:10px;">'+who+'</div>';
+    h+='<div class="hl-sub">Last week &middot; '+fmtD(last)+' – '+fmtD(addDays(last,6))+'</div>';
+    h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;"><div style="font-family:var(--font-display);font-size:22px;color:'+col+';">'+fmtMoney(lw.total)+'</div>';
+    if(lw.total>0) h+=done?'<button class="hl-hide" style="color:#8aaa8a;border-color:rgba(138,170,138,0.5);" onclick="markSplurgeTransferred(\''+lk+'\',\''+who+'\',false)">&#10003; Moved '+fmtDate(done).replace(/, \d{4}$/,"")+'</button>':'<button class="btn btn-primary btn-sm" onclick="markSplurgeTransferred(\''+lk+'\',\''+who+'\',true)">Mark moved</button>';
+    h+='</div>';
+    h+=lw.items.length?lw.items.slice(0,6).map(function(t){return '<div class="spl-item"><span class="n">'+esc(t.store)+' <span style="color:var(--text3)">&middot; '+esc(t.category)+'</span></span><span>'+fmtMoney(t.amount)+'</span></div>';}).join("")+(lw.items.length>6?'<div style="font-size:10px;color:var(--text3);margin-top:4px;">+'+(lw.items.length-6)+' more</div>':''):'<div class="hl-empty">No splurges last week</div>';
+    h+='<div class="hl-sub" style="margin-top:14px;">This week so far</div><div style="font-size:15px;color:var(--text2);">'+fmtMoney(tw.total)+' <span style="font-size:10px;color:var(--text3);">'+tw.items.length+' item'+(tw.items.length!==1?'s':'')+'</span></div>';
+    return h+'</div>';
+  }).join("");
+  // older weeks not yet moved (last 12 weeks)
+  const owed=[];
+  for(let i=2;i<=12;i++){
+    const m=addDays(mon,-7*i),k=ymd(m);
+    ["Crystal","Aaron"].forEach(function(who){const w=splurgeWeek(m,who);if(w.total>0&&!(SPLURGE_TRANSFERS[k]&&SPLURGE_TRANSFERS[k][who]))owed.push({k:k,m:m,who:who,total:w.total});});
+  }
+  document.getElementById("spl-older").innerHTML=owed.length?'<details><summary style="cursor:pointer;font-size:11px;color:var(--warn);">'+owed.length+' earlier week'+(owed.length!==1?'s':'')+' not marked as moved &middot; '+fmtMoney(owed.reduce(function(s,o){return s+o.total;},0))+'</summary>'+
+    owed.map(function(o){return '<div class="hl-hidden-row"><span class="n">'+o.who+' &middot; week of '+fmtD(o.m)+'</span><span>'+fmtMoney(o.total)+'</span><button class="hl-hide" onclick="markSplurgeTransferred(\''+o.k+'\',\''+o.who+'\',true)">Mark moved</button></div>';}).join("")+'</details>':'';
+}
+
 // ── HIDDEN LIST (settings) ───────────────────────────────────────────────────
 async function openVerifyWeek(){
   await showView("settings");
@@ -3459,6 +3568,8 @@ initComboKeyboard("category");initComboKeyboard("who");initComboKeyboard("charge
 loadAllData().then(async function(){
   await loadBills();
   await loadRetire();
+  await loadSplurgeTransfers();
+  renderSplurge();
   renderDashboard();
 });
 
